@@ -1,0 +1,99 @@
+Projet TodoVue — réponses de l’exercice
+
+Q1 — Avantage / inconvénient des approches .vue vs .tsx
+- Vue (.vue) :
+  - Avantage : séparation claire entre template, logique et style ; très lisible pour les composants UI.
+  - Inconvénient : on doit jongler entre 3 sections et parfois revenir entre les blocs.
+- React (.tsx) :
+  - Avantage : tout est centralisé dans un même fichier, ce qui peut être pratique pour les composants courts.
+  - Inconvénient : un composant peut vite devenir long et difficile à lire si logique, JSX et styles sont mélangés.
+
+Q2 — Pourquoi React n’a pas de two-way binding natif ?
+React préfère un flux de données unidirectionnel. Cela rend le comportement plus explicite, plus facile à déboguer et à tester, surtout dans des applications complexes. Vue offre v-model comme raccourci pratique, mais React choisit d’exiger onChange pour garder la source de vérité visible et explicite.
+
+Q3 — Pourquoi tasks.value.push(data) fonctionne en Vue et pas en React ?
+En Vue, la valeur est encapsulée dans un Proxy réactif. Le Proxy intercepte les mutations et notifie le système de rendu quand l’état change. C’est pourquoi push, splice ou assignation sur un tableau réactif déclenchent correctement l’UI. En React, la mutabilité directe est évitée pour forcer la création d’un nouvel état et éviter les effets de bord.
+
+Q4 — Quelle syntaxe est la plus lisible ? Pourquoi React utilise-t-il un tableau de dépendances ?
+onMounted(fn) est souvent plus lisible en Vue car il exprime directement l’intention : « exécuter ce code au montage ». React utilise useEffect(fn, []) parce que le hook est plus général : il sert aussi à réagir à des changements, pas seulement au montage. Le tableau de dépendances permet de contrôler précisément quand l’effet doit relancer, ce qui est très utile dans des applications plus larges.
+
+Q5 — Props vs événements : quelle approche est plus proche du HTML natif ?
+Les événements (@delete) sont plus proches du HTML natif, car le DOM fonctionne aussi avec des événements émis et écoutés. En React, passer une fonction en prop est une abstraction JavaScript très lisible, mais elle est moins « native » du point de vue du navigateur.
+
+Q6 — Que se passe-t-il si on oublie @delete dans Vue ?
+L’événement est simplement ignoré. L’enfant émet bien l’événement, mais comme aucun parent ne l’écoute, il n’y a pas d’erreur immédiate ; l’action ne se produit pas, sans crash.
+
+Q7 — La logique est-elle vraiment différente ou juste les noms ?
+La logique est globalement la même : récupérer l’URL, lire des paramètres, naviguer. La différence principale est le nom des API et le style d’usage. Vue Router expose useRoute() et useRouter(), React Router expose useParams() et useNavigate(). Les concepts sont identiques, uniquement les noms changent.
+
+Q8 — Avantage de la séparation des routes dans un fichier de config en Vue
+Le routing dans un fichier dédié est plus centralisé, plus facile à maintenir, et plus propre pour les grosses applications. On peut aussi mieux gérer le lazy-loading, les guards, la structure globale de navigation, et cela évite de mélanger la configuration de routing avec la vue depuis le JSX.
+
+Q9 — Combien de concepts faut-il apprendre ?
+- Redux Toolkit : 5 concepts principaux
+  1. createSlice
+  2. configureStore
+  3. Provider
+  4. useSelector
+  5. useDispatch
+- Pinia : 2 concepts principaux
+  1. defineStore
+  2. useTaskStore()
+
+Q10 — Quel style est le plus intuitif ? Redux a-t-il un avantage ?
+Le style Pinia (store.addTask(title)) est souvent plus intuitif, car on appelle directement une méthode sur le store, comme on le ferait avec un objet. Redux a un avantage important côté tooling et concepts explicites : le flux est très prévisible, et les DevTools de Redux sont historiquement très puissants, notamment pour le time-travel debugging.
+
+Q11 — Concepts identiques vs fondamentaux différents
+Identiques conceptuellement (juste le nom change) :
+- State local
+- Fetch au montage
+- Ajouter au state
+- Boucle template
+- Conditionnel
+- Event
+- Props enfant
+- Callback parent
+- Router lien
+- Params URL
+- Navigate
+- State global
+- Appeler une action
+
+Différences fondamentales :
+- La manière de gérer l’état réactif (Proxy et mutations directes en Vue vs immutabilité et état immutable en React)
+- Le model de data binding (v-model natif en Vue vs onChange explicite en React)
+- La structure des composants (template / script / style séparés en Vue vs JSX unifié en React)
+- La configuration du routing (fichier dédié en Vue vs routes souvent intégrées dans l’arborescence React)
+
+Q12 — Vue est-il plus « magique » ? Avantage ou inconvénient ?
+Vue est plus « magique » dans le sens où v-model et les mutations réactives simplifient beaucoup le code. C’est un avantage pour la productivité et la lisibilité, surtout pour un débutant. Le risque est que cela masque un peu le flux de données ; pour des équipes très grandes, React peut paraître plus explicite et donc plus facile à standardiser.
+
+Q13 — Choix React ou Vue pour une app e-commerce avec 50+ pages et une équipe de 10 devs
+Je choisirais React pour ce type de projet, surtout si l’équipe doit gérer un gros dashboard, beaucoup de pages, et des exigences de tooling avancées. React a un écosystème très large, une forte disponibilité de talents, et une grande maturité autour des architectures scalables. Vue reste très viable, mais React est souvent plus confortable pour des équipes qui ont besoin d’outils, d’outils de design system et d’une forte standardisation.
+
+Q14 — Quel framework recommander à un débutant ?
+Je recommanderais Vue en premier si le but est de comprendre rapidement un framework JavaScript. La syntaxe est plus proche de HTML/CSS, v-model réduit le boilerplate, et la courbe d’apprentissage est généralement plus douce. React reste excellent si le but est d’apprendre l’écosystème web le plus utilisé, mais Vue est souvent plus accessible au début.
+
+Tableau récapitulatif
+
+Concept | React | Vue 3
+State local | const [x, setX] = useState(0) | const x = ref(0)
+Two-way binding | value={x} onChange={e => setX(e.target.value)} | v-model="x"
+Fetch au montage | useEffect(() => { fetch()... }, []) | onMounted(async () => { fetch()... })
+Ajouter au state | setItems(prev => [...prev, data]) | items.value.push(data)
+Boucle template | items.map(i => <li key={i.id}>...</li>) | <li v-for="i in items" :key="i.id">...</li>
+Conditionnel | {condition && <div>...</div>} | <div v-if="condition">...</div>
+Event | onClick={handler} | @click="handler"
+Props enfant | <Child name={x} /> | <Child :name="x" />
+Callback parent | <Child onDelete={handler} /> | <Child @delete="handler" />
+Router lien | <Link to="/x">Lien</Link> | <RouterLink to="/x">Lien</RouterLink>
+Params URL | const { id } = useParams() | const route = useRoute(); route.params.id
+Navigate | const nav = useNavigate(); nav('/') | const router = useRouter(); router.push('/')
+State global | createSlice + useSelector + dispatch | defineStore + useStore()
+Appeler action | dispatch(addTask(title)) | store.addTask(title)
+Style isolé | CSS Modules / .module.css | <style scoped>
+
+Résumé final
+- Vue est très pratique pour apprendre et pour construire rapidement une UI claire.
+- React est plus explicite et souvent plus adapté aux projets très gros et très structurés.
+- Les concepts sont en grande partie les mêmes ; ce qui change surtout, c’est le style d’API et le niveau de « magie ».
